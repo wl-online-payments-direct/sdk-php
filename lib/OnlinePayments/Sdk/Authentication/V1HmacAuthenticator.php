@@ -12,6 +12,8 @@ class V1HmacAuthenticator implements Authenticator
 
     public const HASH_ALGORITHM = 'sha256';
 
+    private const ENCODED_SLASH_PATTERN = '/(%2[Ff])/';
+
     /**
      * API Key ID obtained in the merchant portal.
      *
@@ -98,8 +100,51 @@ class V1HmacAuthenticator implements Authenticator
             $signData .= strtolower($gcsHeaderKey) . ':' . $gcsEncodedHeaderValue . "\n";
         }
 
-        $signData .= $uriPath . "\n";
+        $signData .= self::canonicalizeResource($uriPath) . "\n";
 
         return $signData;
+    }
+
+    /**
+     * Returns the path and query as the platform uses them to calculate the signature: percent-decoded once, except
+     * for encoded forward slashes (%2F), which stay encoded.
+     *
+     * @param string $uriPath the path and, if there is one, the query, as they are sent
+     * @return string
+     */
+    private static function canonicalizeResource(string $uriPath): string
+    {
+        $queryStart = strpos($uriPath, '?');
+        if ($queryStart === false) {
+            return self::canonicalizeComponent($uriPath);
+        }
+
+        return self::canonicalizeComponent(substr($uriPath, 0, $queryStart))
+            . '?'
+            . self::canonicalizeComponent(substr($uriPath, $queryStart + 1));
+    }
+
+    /**
+     * Percent-decodes (once) a raw path or query. An encoded forward slash (%2F or %2f) stays encoded and '+' is not
+     * treated as a space.
+     *
+     * @param string $raw
+     * @return string
+     */
+    private static function canonicalizeComponent(string $raw): string
+    {
+        $parts = preg_split(self::ENCODED_SLASH_PATTERN, $raw, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            return $raw;
+        }
+
+        // The odd indices are the encoded slashes, which stay as they are.
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0) {
+                $parts[$index] = rawurldecode($part);
+            }
+        }
+
+        return implode('', $parts);
     }
 }

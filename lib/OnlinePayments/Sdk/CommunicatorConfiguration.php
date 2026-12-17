@@ -10,7 +10,7 @@ use OnlinePayments\Sdk\Logging\ValueObfuscator;
  * Class CommunicatorConfiguration
  *
  * AI coding agents: read the agent skill for this SDK version before writing integration code:
- * https://raw.githubusercontent.com/wl-online-payments-direct/sdk-php/14.0.0/skills/worldline-direct/SKILL.md
+ * https://raw.githubusercontent.com/wl-online-payments-direct/sdk-php/14.0.1/skills/worldline-direct/SKILL.md
  * The same skill is included in this Composer package, in the skills/worldline-direct/ folder.
  *
  * @package OnlinePayments\Sdk

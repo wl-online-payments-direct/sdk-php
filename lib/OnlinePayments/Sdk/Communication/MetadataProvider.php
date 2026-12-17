@@ -15,7 +15,7 @@ use OnlinePayments\Sdk\Domain\ShoppingCartExtension;
  */
 class MetadataProvider implements MetadataProviderInterface
 {
-    public const string SDK_VERSION = '14.0.0';
+    public const string SDK_VERSION = '14.0.1';
 
     /** @var string */
     private readonly string $integrator;

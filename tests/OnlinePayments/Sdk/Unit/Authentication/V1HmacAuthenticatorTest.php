@@ -179,7 +179,7 @@ class V1HmacAuthenticatorTest extends TestCase
     /**
      * @throws \Exception
      */
-    public function testSignature_SpecialCharactersInPath_DifferentEncodingProducesDifferentSignatures(): void
+    public function testSignature_SpecialCharactersInPath_EncodedAndDecodedProduceTheSameSignature(): void
     {
         $configuration = $this->getCommunicatorConfiguration();
         $configuration->setApiKeyId('apiKeyId');
@@ -198,7 +198,7 @@ class V1HmacAuthenticatorTest extends TestCase
             ['Date' => 'Fri, 06 Jun 2014 13:39:43 GMT'],
         );
 
-        $this->assertNotEquals($signatureWithEncodedPath, $signatureWithRawPath);
+        $this->assertEquals($signatureWithEncodedPath, $signatureWithRawPath);
         $this->assertStringStartsWith('GCS v1HMAC:apiKeyId:', $signatureWithEncodedPath);
     }
 
